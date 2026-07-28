@@ -241,13 +241,15 @@ export const QUESTIONS: QuizQuestion[] = [
     categoryLabel: 'Python 2',
     score: 50,
     type: 'short-answer',
-    question: 'Hard one! What number does this code show?',
+    question:
+      'Hard one! HINT: % means "remainder". 4 % 2 = 0 (even), 5 % 2 = 1 (odd). What number does this code show?',
     code: 'total = 0\nfor i in range(1, 6):\n    if i % 2 == 0:\n        total = total + i\nprint(total)',
     correctAnswer: '6',
     acceptedAnswers: ['6', 'six'],
-    explanation: 'i goes 1,2,3,4,5. Only even numbers are added: 2 + 4 = 6.',
+    explanation:
+      'i % 2 == 0 means "i is an even number". i goes 1,2,3,4,5, so only 2 and 4 are added: 2 + 4 = 6.',
     gradingMode: 'automatic',
-    answerTimeSeconds: 40,
+    answerTimeSeconds: 45,
   },
 
   // ==========================================================
@@ -285,9 +287,10 @@ export const QUESTIONS: QuizQuestion[] = [
     categoryLabel: 'AI',
     score: 30,
     type: 'true-false',
-    question: 'HeyGen can make a talking video from one picture.',
+    question: 'AI can sometimes give a wrong answer, so we should always check it ourselves.',
     correctAnswer: 'True',
-    explanation: 'True! We used HeyGen to turn our pixel pictures into talking videos.',
+    explanation:
+      'True! AI is a helper, not a perfect teacher. Always check the answer with your own eyes.',
     gradingMode: 'automatic',
     answerTimeSeconds: 30,
   },
@@ -354,10 +357,11 @@ export const QUESTIONS: QuizQuestion[] = [
     categoryLabel: 'Fun Quiz',
     score: 30,
     type: 'multiple-choice',
-    question: 'Which month has 28 days?',
-    options: ['February', 'Only leap years', 'All of them', 'December'],
-    correctAnswer: 'All of them',
-    explanation: 'Every month has at least 28 days. Read the question carefully!',
+    question: 'Careful! How many months of the year have at least 28 days?',
+    options: ['1 month', '2 months', '11 months', '12 months'],
+    correctAnswer: '12 months',
+    explanation:
+      'Every month has 28 days or more! Even February has 28. Read the question carefully.',
     gradingMode: 'automatic',
     answerTimeSeconds: 30,
   },
