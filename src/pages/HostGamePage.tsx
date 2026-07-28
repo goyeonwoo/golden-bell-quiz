@@ -19,6 +19,7 @@ import { GradingPanel } from '../components/host/GradingPanel';
 import { StudentRoster } from '../components/host/StudentRoster';
 import { ConfirmModal } from '../components/common/Modal';
 import { TimerBadge } from '../components/common/TimerBadge';
+import { RoundResultSound } from '../components/common/RoundResultSound';
 import { HOST_AUTH_KEY } from './HostLoginPage';
 
 type DangerAction = 'reset' | 'end' | 'cancel-question' | null;
@@ -65,10 +66,12 @@ export function HostGamePage() {
   const nowMs = Date.now();
   const presentStudents = students.filter((s) => s.is_present);
   const onlineStudents = presentStudents.filter((s) => isStudentOnline(s, nowMs));
-  const eligible = presentStudents.filter((s) => !s.has_selected_question);
+  const remainingToPick = presentStudents.filter((s) => !s.has_selected_question);
+  // Random pick happens ONLY among students who are online right now.
+  const eligible = remainingToPick.filter((s) => isStudentOnline(s, nowMs));
   const totalRounds = presentStudents.length;
   const usedCount = usage.filter((u) => u.is_used).length;
-  const allPicked = eligible.length === 0 && presentStudents.length > 0;
+  const allPicked = remainingToPick.length === 0 && presentStudents.length > 0;
 
   const answerSecondsLeft = useCountdown(phase === 'answering' ? session?.answer_deadline : null);
   const chooseSecondsLeft = useCountdown(
@@ -134,6 +137,7 @@ export function HostGamePage() {
 
   return (
     <main className="mx-auto min-h-screen max-w-7xl px-4 py-4">
+      <RoundResultSound active={phase === 'round-result'} />
       {/* ============ top bar ============ */}
       <header className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-white px-4 py-3 shadow">
         <div className="flex items-center gap-3">
@@ -218,9 +222,15 @@ export function HostGamePage() {
               </div>
               <QuizBoard usage={usage} interactive={false} compact />
               <p className="mt-2 text-sm font-semibold text-slate-500">
-                {eligible.length} student{eligible.length === 1 ? '' : 's'} waiting for their turn ·{' '}
-                {25 - usedCount} questions left
+                {remainingToPick.length} student{remainingToPick.length === 1 ? '' : 's'} waiting for
+                their turn ({eligible.length} online now) · {25 - usedCount} questions left
               </p>
+              {remainingToPick.length > 0 && eligible.length === 0 ? (
+                <p className="mt-1 text-sm font-bold text-rose-600">
+                  ⚠ None of the waiting students are online right now. Wait for them to reconnect,
+                  or mark them absent.
+                </p>
+              ) : null}
             </div>
           ) : null}
 
@@ -552,7 +562,9 @@ export function HostGamePage() {
               </div>
               <div className="flex justify-between">
                 <dt>Students left</dt>
-                <dd>{eligible.length}</dd>
+                <dd>
+                  {remainingToPick.length} ({eligible.length} online)
+                </dd>
               </div>
               <div className="flex justify-between">
                 <dt>Questions left</dt>

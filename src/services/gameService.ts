@@ -199,8 +199,20 @@ export const gameService = {
    * Full game reset. Tries the reset_game() database function first;
    * if the RPC endpoint fails, performs the same reset with plain
    * table queries so the button always works.
+   * Finally releases every student connection, which sends everyone
+   * back to the name-selection screen.
    */
   async resetGame(): Promise<void> {
+    await this.resetGameData();
+    // Release all connections -> students return to /join automatically.
+    const rel = await supabase
+      .from('students')
+      .update({ is_connected: false, connection_token: null, updated_at: new Date().toISOString() })
+      .gte('id', 0);
+    if (rel.error) throw rel.error;
+  },
+
+  async resetGameData(): Promise<void> {
     const { error: rpcError } = await supabase.rpc('reset_game');
     if (!rpcError) return;
 

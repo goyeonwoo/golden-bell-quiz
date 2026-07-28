@@ -94,7 +94,7 @@ export const CATEGORIES: CategoryInfo[] = [
   },
   {
     key: 'teachers',
-    label: '?',
+    label: 'Mystery',
     icon: '❓',
     description: 'Questions about the teachers and class memories',
     showDescriptionOnBoard: false, // keep it a secret on the board!
@@ -397,7 +397,7 @@ export const QUESTIONS: QuizQuestion[] = [
   {
     id: 'teachers-10',
     category: 'teachers',
-    categoryLabel: '?',
+    categoryLabel: 'Mystery',
     score: 10,
     type: 'short-answer',
     question: 'Teacher Question 10 – Replace this question',
@@ -409,7 +409,7 @@ export const QUESTIONS: QuizQuestion[] = [
   {
     id: 'teachers-20',
     category: 'teachers',
-    categoryLabel: '?',
+    categoryLabel: 'Mystery',
     score: 20,
     type: 'short-answer',
     question: 'Teacher Question 20 – Replace this question',
@@ -421,7 +421,7 @@ export const QUESTIONS: QuizQuestion[] = [
   {
     id: 'teachers-30',
     category: 'teachers',
-    categoryLabel: '?',
+    categoryLabel: 'Mystery',
     score: 30,
     type: 'short-answer',
     question: 'Teacher Question 30 – Replace this question',
@@ -433,7 +433,7 @@ export const QUESTIONS: QuizQuestion[] = [
   {
     id: 'teachers-40',
     category: 'teachers',
-    categoryLabel: '?',
+    categoryLabel: 'Mystery',
     score: 40,
     type: 'short-answer',
     question: 'Teacher Question 40 – Replace this question',
@@ -445,7 +445,7 @@ export const QUESTIONS: QuizQuestion[] = [
   {
     id: 'teachers-50',
     category: 'teachers',
-    categoryLabel: '?',
+    categoryLabel: 'Mystery',
     score: 50,
     type: 'short-answer',
     question: 'Teacher Question 50 – Replace this question',

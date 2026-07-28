@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useRealtimeGame } from '../hooks/useRealtimeGame';
 import { useStudentSession } from '../hooks/useStudentSession';
 import { useCountdown } from '../hooks/useCountdown';
@@ -16,22 +16,26 @@ import { FinalResults } from '../components/game/FinalResults';
 import { ConfirmModal } from '../components/common/Modal';
 import { Confetti } from '../components/common/Confetti';
 import { TimerBadge } from '../components/common/TimerBadge';
+import { RoundResultSound } from '../components/common/RoundResultSound';
 import { submitAnswer } from '../services/answerService';
 import { gameService } from '../services/gameService';
 
 export function StudentGamePage() {
   const navigate = useNavigate();
   const { session, students, usage, answers, loading, refetchAll } = useRealtimeGame();
-  const { me, kicked } = useStudentSession();
+  const { me, kicked, leave } = useStudentSession();
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [pendingChoice, setPendingChoice] = useState<QuizQuestion | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [, setTick] = useState(0);
 
-  // Not joined? Go pick a name.
+  // Not joined (or kicked / game was reset)? Go back to name selection.
   useEffect(() => {
-    if (!me && !kicked) navigate('/join', { replace: true });
-  }, [me, kicked, navigate]);
+    if (!me) navigate('/join', { replace: true });
+  }, [me, navigate]);
+  useEffect(() => {
+    if (kicked) navigate('/join', { replace: true });
+  }, [kicked, navigate]);
 
   // Re-render every 10s so online counters stay fresh.
   useEffect(() => {
@@ -55,6 +59,14 @@ export function StudentGamePage() {
     () => (me ? students.find((s) => s.id === me.studentId) : undefined),
     [students, me],
   );
+
+  // The teacher reset the game (or released my name): my connection
+  // token was cleared in the database -> go back to name selection.
+  useEffect(() => {
+    if (me && myRow && myRow.connection_token === null) {
+      void leave();
+    }
+  }, [me, myRow?.connection_token]); // eslint-disable-line react-hooks/exhaustive-deps
   const phase = session?.current_phase ?? 'waiting';
   const selectedStudent = students.find((s) => s.id === session?.selected_student_id);
   const currentQuestion = getQuestionById(session?.selected_question_id);
@@ -109,21 +121,6 @@ export function StudentGamePage() {
     }
   };
 
-  if (kicked) {
-    return (
-      <main className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center px-4 text-center">
-        <div className="text-5xl">🔌</div>
-        <h1 className="mt-3 text-2xl font-extrabold">Your name was released</h1>
-        <p className="mt-2 font-semibold text-slate-500">
-          The teacher released your name (maybe to fix a connection problem). You can join again.
-        </p>
-        <Link to="/join" className="btn-primary mt-6">
-          Join again
-        </Link>
-      </main>
-    );
-  }
-
   if (loading || !session || !myRow || !me) {
     return (
       <main className="flex min-h-screen items-center justify-center font-bold text-slate-400">
@@ -134,6 +131,7 @@ export function StudentGamePage() {
 
   return (
     <main className="mx-auto min-h-screen max-w-4xl px-4 py-4">
+      <RoundResultSound active={phase === 'round-result'} />
       {/* top bar */}
       <header className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
