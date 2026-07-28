@@ -20,6 +20,7 @@ import { StudentRoster } from '../components/host/StudentRoster';
 import { ConfirmModal } from '../components/common/Modal';
 import { TimerBadge } from '../components/common/TimerBadge';
 import { RoundResultSound } from '../components/common/RoundResultSound';
+import { playSound, SOUNDS } from '../utils/sound';
 import { HOST_AUTH_KEY } from './HostLoginPage';
 
 type DangerAction = 'reset' | 'end' | 'cancel-question' | null;
@@ -191,7 +192,12 @@ export function HostGamePage() {
               </p>
               <button
                 className="btn-primary mt-4 text-xl"
-                onClick={() => run(() => gameService.startGame())}
+                onClick={() => {
+                  // epic fanfare - must be started from a click, or the
+                  // browser will block it
+                  playSound(SOUNDS.gameStart, 0.9);
+                  run(() => gameService.startGame());
+                }}
               >
                 🚀 Start Game
               </button>
