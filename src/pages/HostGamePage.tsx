@@ -20,7 +20,7 @@ import { StudentRoster } from '../components/host/StudentRoster';
 import { ConfirmModal } from '../components/common/Modal';
 import { TimerBadge } from '../components/common/TimerBadge';
 import { RoundResultSound } from '../components/common/RoundResultSound';
-import { playSound, SOUNDS } from '../utils/sound';
+import { playSound, preloadMusic, startMusic, stopMusic, SOUNDS } from '../utils/sound';
 import { HOST_AUTH_KEY } from './HostLoginPage';
 
 type DangerAction = 'reset' | 'end' | 'cancel-question' | null;
@@ -57,6 +57,18 @@ export function HostGamePage() {
   }, []);
 
   const phase = session?.current_phase ?? 'waiting';
+
+  // Background music: quietly loops while the students are answering, and
+  // fades out as soon as the answers close. Host screen only - the students'
+  // phones stay silent.
+  useEffect(() => {
+    if (phase === 'answering') startMusic();
+    else stopMusic();
+  }, [phase]);
+
+  // Never leave music playing if the host screen is closed.
+  useEffect(() => () => stopMusic(0.2), []);
+
   const currentQuestion = getQuestionById(session?.selected_question_id);
   const selectedStudent = students.find((s) => s.id === session?.selected_student_id);
   const currentAnswers = useMemo(
@@ -196,6 +208,9 @@ export function HostGamePage() {
                   // epic fanfare - must be started from a click, or the
                   // browser will block it
                   playSound(SOUNDS.gameStart, 0.9);
+                  // get the music ready now, so the first question
+                  // does not wait for it to download
+                  preloadMusic();
                   run(() => gameService.startGame());
                 }}
               >
